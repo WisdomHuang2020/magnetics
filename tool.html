@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 配色在首屏之前定下来，避免切换时闪一下 -->
+<script>try{var m=document.cookie.match(/wd_theme=([a-z-]+)/),t=m?m[1]:localStorage.getItem("wd.theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<title>变压器绕组设计与 3D 可视化工具 · EE1610 反激</title>
+<meta name="description" content="EE1610 / PC44 反激变压器的绕组设计工具：由设计条件算出 Np、Ns、匝比、气隙、占空比与窗口占用，并用层叠剖面、骨架截面与可旋转 3D 模型核对结构。计算在浏览器本地完成。">
+<link rel="canonical" href="https://www.magnetics.wx-seastar.cn/tool.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/styles/tokens.css">
+<link rel="stylesheet" href="/src/styles/pages/tool.css">
+
+</head>
+<body>
+<header class="app-header">
+  <div class="brand-mark">TR</div>
+  <div>
+    <h1 class="brand-title">变压器绕组设计与 3D 可视化工具</h1>
+    <div class="brand-subtitle">EE1610 / PC44 反激变压器 · 多绕组层叠放置 · 本地计算、免安装</div>
+  </div>
+  <div class="header-right" id="topbarActions">
+    <a class="nav-home" href="./">← 站点首页</a>
+    <select id="presetSel" aria-label="设计版本"></select>
+    <span class="local-status"><span class="status-dot"></span>离线运行</span>
+  </div>
+</header>
+
+<div class="global-bar">
+  <span class="tag" id="tagPreset">版本 <b>V03</b></span>
+  <span class="tag" id="tagStruct">结构 <b>三明治夹绕</b></span>
+  <span class="tag" id="tagCore">磁芯 <b>EE1610 / <span id="tagMat">PC44</span></b></span>
+  <button id="btnReset">恢复当前版本</button>
+  <button id="btnAdd">+ 增加绕组</button>
+  <span data-wd-theme-slot style="display:inline-flex;align-items:center"></span>
+  <button id="btnShare" title="把当前参数编码进链接">分享参数</button>
+  <button id="btnSummary" title="复制关键结果文本">复制摘要</button>
+  <div class="spacer"></div>
+  <button id="btnSave">保存参数</button>
+  <button id="btnJson">导出参数 JSON</button>
+  <button id="btnCsv">导出绕制表 CSV</button>
+  <button id="btnPng" class="primary">导出当前视图 PNG</button>
+  <button id="btnPrint">打印 / PDF</button>
+</div>
+
+<main class="layout">
+  <!-- 左：参数 -->
+  <aside class="panel">
+    <div class="panel-title"><span class="step">01</span>设计参数</div>
+    <div class="panel-body scroll-col" id="inputPanel">
+      <div class="sec">电气设计条件</div>
+      <div class="fg2">
+        <div class="fg"><label for="p_vac">输入电压 <span class="u">Vac</span></label><input type="number" id="p_vac" step="1"></div>
+        <div class="fg"><label for="p_f">开关频率 <span class="u">kHz</span></label><input type="number" id="p_f" step="1"></div>
+        <div class="fg"><label for="p_db">目标 ΔB <span class="u">T</span></label><input type="number" id="p_db" step="0.01"></div>
+        <div class="fg"><label for="p_L">电感量 L <span class="u">mH</span></label><input type="number" id="p_L" step="0.01"></div>
+        <div class="fg"><label for="p_Lk">漏感 Lk <span class="u">µH max</span></label><input type="number" id="p_Lk" step="1"></div>
+        <div class="fg"><label for="p_tol">感量公差 <span class="u">±%</span></label><input type="number" id="p_tol" step="1"></div>
+        <div class="fg"><label for="p_Jp">初级 J <span class="u">A/mm²</span></label><input type="number" id="p_Jp" step="0.5"></div>
+        <div class="fg"><label for="p_Js">次级 J <span class="u">A/mm²</span></label><input type="number" id="p_Js" step="0.5"></div>
+      </div>
+      <div class="note">母线电压按 Vac×√2 估算；ΔB 用于反推占空比与峰值电流。开关频率 55 kHz、目标 ΔB 0.30 T、初级 5 / 次级 10 A/mm² 均为当前设计输入值，可修改。</div>
+
+      <div class="sec">磁芯 / 骨架</div>
+      <div class="fg2">
+        <div class="fg"><label for="p_mat">磁芯材料</label>
+          <select id="p_mat">
+            <optgroup label="主选 / 升级">
+              <option value="PC44">PC44（TDK · 默认）</option>
+              <option value="PC95">PC95（TDK · 备选）</option>
+              <option value="PC47">PC47（TDK · 低损耗升级）</option>
+            </optgroup>
+            <optgroup label="同档候选（换料需重算）">
+              <option value="TP4A">TP4A（天通 · PC44 同档）</option>
+              <option value="DMR44">DMR44（东磁 · PC44 同档）</option>
+              <option value="DMR95">DMR95（东磁 · PC95 同档）</option>
+              <option value="DMR96">DMR96（东磁 · 宽温高 Bs）</option>
+              <option value="Fi395">Fi395（SUMIDA · 宽温低损）</option>
+            </optgroup>
+            <optgroup label="自定义">
+              <option value="custom">自定义（手动改 μi / Bsat）</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="fg"><label for="p_Ae">截面积 Ae <span class="u">mm²</span></label><input type="number" id="p_Ae" step="0.01"></div>
+        <div class="fg"><label for="p_Le">磁路长 Le <span class="u">mm</span></label><input type="number" id="p_Le" step="0.01"></div>
+        <div class="fg"><label for="p_mui">μi 初始磁导率</label><input type="number" id="p_mui" step="100"></div>
+        <div class="fg"><label for="p_Bsat">Bsat 100℃ <span class="u">T</span></label><input type="number" id="p_Bsat" step="0.01"></div>
+        <div class="fg"><label for="p_winW">窗口宽 <span class="u">mm</span></label><input type="number" id="p_winW" step="0.01"></div>
+        <div class="fg"><label for="p_winH">窗口高 <span class="u">mm</span></label><input type="number" id="p_winH" step="0.01"></div>
+        <div class="fg"><label for="p_tapeW">胶带宽 <span class="u">mm</span></label><input type="number" id="p_tapeW" step="0.1"></div>
+        <div class="fg"><label for="p_tapeT">胶带单圈厚 <span class="u">mm</span></label><input type="number" id="p_tapeT" step="0.005"></div>
+        <div class="fg"><label for="p_en">漆膜增厚 <span class="u">mm</span></label><input type="number" id="p_en" step="0.01"></div>
+        <div class="fg"><label for="p_tiw">TIW 增厚 <span class="u">mm</span></label><input type="number" id="p_tiw" step="0.01"></div>
+        <div class="fg"><label for="p_k">排线系数</label><input type="number" id="p_k" step="0.01"></div>
+        <div class="fg"><label for="p_rho">铜电阻率 <span class="u">Ω·mm²/m</span></label><input type="number" id="p_rho" step="0.001"></div>
+      </div>
+      <div class="note">磁芯尺寸（mm）A=16.2 B=7.5 C=9.8 D=3.9 E≥11.5 F=5.4；骨架 PIN 跨距 P=21.0±0.1、总宽 24.0、PIN 间距 3.8±0.1。Pcv 常规三点为 25/100/120℃（100 kHz / 200 mT 正弦，Typ.，mW/cm³），DMR96 另列 140℃ 370 mW/cm³。同档候选仅作选型参考，不能直接互换，换料后按新 μi 重算匝数与气隙；TP4C 为 40–50℃ 低温优化料（100℃ 约 660 mW/cm³），不作 PC95 高温替代。</div>
+
+      <div class="sec">结构与计算口径</div>
+      <div class="note" id="structNote"></div>
+    </div>
+  </aside>
+
+  <!-- 中：可视化 -->
+  <section class="panel">
+    <div class="panel-title"><span class="step">02</span>绕组放置方式 · 3D 实物</div>
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="stack">绕制层叠（层间剖面）</button>
+      <button class="tab-btn" data-tab="section">骨架截面（同心层）</button>
+      <button class="tab-btn" data-tab="three">3D 实物 · 可旋转</button>
+    </div>
+    <div class="canvas-wrap">
+      <div class="viz-pane active" id="pane-stack"><canvas id="cvStack" height="430" role="img" aria-label="绕制层叠（层间剖面）示意图"></canvas></div>
+      <div class="viz-pane" id="pane-section"><canvas id="cvSection" height="430" role="img" aria-label="骨架截面（同心层）示意图"></canvas></div>
+      <div class="viz-pane" id="pane-three"><canvas id="cv3d" height="460" role="img" aria-label="变压器 3D 实物示意图，可旋转查看"></canvas></div>
+    </div>
+    <div class="viz-foot" id="ctrl3d" style="display:none">
+      <button id="btnViewIso">等轴测</button><button id="btnViewFront">正视</button><button id="btnViewTop">俯视</button>
+      <label class="chk"><input type="checkbox" id="ckCut">半剖（看内部绕组）</label>
+      <label class="chk"><input type="checkbox" id="ckExplode">爆炸展开</label>
+      <label class="chk"><input type="checkbox" id="ckCore" checked>显示磁芯</label>
+      <label class="chk"><input type="checkbox" id="ckTape" checked>显示胶带</label>
+      <label class="chk"><input type="checkbox" id="ckSpin">自动旋转</label>
+    </div>
+    <div class="viz-foot" id="ctrl2d">
+      <span class="tag" id="selInfo">点击任一绕组层可高亮；切换版本或改圈数即时重绘</span>
+      <div class="spacer"></div>
+      <button id="btnSelPrev">◀ 上一层</button><button id="btnSelNext">下一层 ▶</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="hint" id="vizHint"></div>
+  </section>
+
+  <!-- 右：结果 -->
+  <section class="panel result-panel">
+    <div class="panel-title"><span class="step">03</span>计算结果与校验</div>
+    <div class="panel-body">
+      <div class="sec">电气结果</div>
+      <div class="result-grid" id="resElec"></div>
+      <div class="sec">绕线 / 窗口结果</div>
+      <div class="result-grid" id="resWind"></div>
+      <div class="sec">工程校验</div>
+      <div class="checks" id="checks"></div>
+      <details class="proc">
+        <summary>计算过程（公式 + 代入）· 点击展开</summary>
+        <div class="proc-body" id="process"></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<section class="panel wide">
+  <div class="panel-title"><span class="step">04</span>绕制顺序表（由内到外，可编辑 / 可上下移动）</div>
+  <div class="panel-body" style="overflow-x:auto">
+    <table id="wtable">
+      <thead><tr>
+        <th>层序</th><th>绕组</th><th>角色</th><th>线规</th><th>线径<br>mm</th><th>股数</th><th>进线脚</th><th>出线脚</th><th>圈数<br>T</th><th>绕向</th><th>层间胶带<br>T</th><th>绕法</th><th>每层<br>匝数</th><th>层数</th><th>层厚<br>mm</th><th>备注</th><th>操作</th>
+      </tr></thead>
+      <tbody id="wbody"></tbody>
+    </table>
+    <div class="note" style="margin-top:9px">绕制顺序：N1 → N2 → N3 → N4 由内向外，每个绕组后各包 2T 胶带（9.5 mm 宽）。修改任一格，左侧 2D / 3D 与右侧结果即时重算。</div>
+  </div>
+  <div class="spec-grid">
+    <div class="spec-card"><b>材料规格</b>
+      <span class="pill">磁芯 EE1610 / <span id="pillMat">PC44</span></span><span class="pill">骨架 EE1610 安规 / 胶木</span><span class="pill">漆包线 2UEW ≥130℃</span><span class="pill">三层绝缘线 TIW-B</span><span class="pill">绝缘系统 Class B</span><span class="pill">胶带 130℃ 聚酯薄膜</span><br>
+      <span id="matSpec">磁材（PC44 · TDK）：μi 2400±25%、Bs 510 mT @25℃ / 390 mT @100℃、Tc ≥215℃、Pcv 600 / 300 / 380 mW/cm³（25/100/120℃；100 kHz / 200 mT 正弦，Typ.）。</span>
+    </div>
+    <div class="spec-card"><b>电气性能</b>
+      L 测试：10 kHz / 1.0 V / 1--3 脚，±5%；Lk 测试：10 kHz / 1.0 V，其余脚短接，MAX 30 µH。<br>
+      耐压 60 s / 0.5 mA：P-S 2.5 kVac；P-CORE、S-CORE、所有层间 1.5 kVac，无击穿飞弧。<br>
+      美规 PRI-SEC：2500 / 3750 / 4200 Vac（120 / 277 / 347 V）。
+    </div>
+    <div class="spec-card"><b>工艺要求</b>
+      ① PIN2 成品剪去 2/3，不超过挡板高度；② 印字含料号与绝缘系统号；③ 真空浸漆；④ 骨架/线圈/胶带/套管/凡立水需 130℃ 绝缘系统认证；⑤ 每绕组均匀平整绕满每层；⑥ 中柱磨气隙达感量；⑦ 出线交叉加套管；⑧ 工艺细节与可靠性由供应商负责。
+    </div>
+  </div>
+</section>
+
+<footer>
+  说明：本工具为辅助计算软件，磁芯与骨架尺寸取自供应商图纸，电气判据、绕制工艺及参数口径以项目设计文件为准。3D 为按 EE1610 尺寸重建的等比例示意模型（磁芯、骨架、绕组层、层间胶带、引脚、中柱气隙），非供应商 3D 原档；匝线纹理按圈数示意，不代表逐匝精确位置。所有电气量为一阶工程估算，供设计核对与打样前预判，不替代设计评审，最终以实测为准。
+  <div style="margin-top:8px">快捷键：<span class="kbd">1</span> 层叠剖面 · <span class="kbd">2</span> 骨架截面 · <span class="kbd">3</span> 3D 实物 · <span class="kbd">Ctrl</span>+<span class="kbd">S</span> 保存参数；「分享参数」把当前设计编码进链接，打开即恢复。</div>
+</footer>
+<div id="notif"></div>
+
+<script type="module" src="/src/scripts/tool/app.js"></script>
+<script type="module" src="/src/scripts/tool/enhance.js"></script>
+</body>
+</html>

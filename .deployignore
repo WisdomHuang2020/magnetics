@@ -1,0 +1,22 @@
+# 打包排除清单（package_site.sh 读取）
+# 一行一个，支持 shell 通配；# 开头为注释。
+#
+# 注意：2026-12-19 起站点是 Vite 多页工程，**发布目录改为 dist/**，
+# 即 `package_site.sh <工程目录>/dist --auth-ui`；本文件用于防止误把
+# 工程根目录当站点目录打包时把源码 / 依赖带上网。
+#
+# 这些文件留在工作目录，但不上网：
+站点说明.md
+变压器绕组设计与3D可视化工具.html
+debug.log
+
+node_modules/**
+dist/**
+src/**
+public/**
+scripts/**
+.deploy-artifacts/**
+.workbuddy/**
+package.json
+package-lock.json
+vite.config.js

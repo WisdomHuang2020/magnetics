@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 配色在首屏之前定下来，避免切换时闪一下 -->
+<script>try{var m=document.cookie.match(/wd_theme=([a-z-]+)/),t=m?m[1]:localStorage.getItem("wd.theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<title>计算口径与设计说明 · Magnetics 变压器绕组设计</title>
+<meta name="description" content="EE1610 / PC44 反激变压器绕组设计工具的完整计算口径：设计输入、磁芯骨架参数、九步公式与代入、工程校验判据、材料规格、电气测试与工艺要求，以及一阶估算的适用边界。">
+<link rel="canonical" href="https://www.magnetics.wx-seastar.cn/guide.html">
+<meta property="og:title" content="计算口径与设计说明 · Magnetics">
+<meta property="og:description" content="九步公式、代入值、校验判据与适用边界，全部可手工复核。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/styles/tokens.css">
+<link rel="stylesheet" href="/src/styles/base.css">
+<link rel="stylesheet" href="/src/styles/layout.css">
+<link rel="stylesheet" href="/src/styles/components.css">
+<link rel="stylesheet" href="/src/styles/pages/guide.css">
+<link rel="stylesheet" href="/src/styles/design.css">
+<script type="module" src="/src/scripts/site.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">
+      <span class="brand-mark">MG</span>
+      <span class="brand-text"><b>MAGNETICS</b><span>绕组设计 · 结构可视化</span></span>
+    </a>
+    <nav class="nav">
+      <a href="./">概览</a>
+      <a href="tool.html">设计工具</a>
+      <a class="on" href="guide.html">计算口径</a>
+      <a href="index.html#materials">材料与规格</a>
+    </nav>
+    <div class="top-actions" id="topbarActions">
+      <a class="top-cta" href="tool.html">打开工具 →</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="wrap">
+    <div class="doc-head">
+      <span class="eyebrow" style="margin-bottom:14px">Calculation Basis · V03</span>
+      <h1>计算口径与设计说明</h1>
+      <p>本页说明工具里每一个数字是怎么来的：输入条件、磁芯与骨架取值、九步公式与代入、工程判据，以及这套一阶估算的适用边界。工具只做计算与呈现，口径以项目设计文件为准。</p>
+    </div>
+
+    <nav class="toc" aria-label="目录">
+      <a href="#s1">01 设计输入</a>
+      <a href="#s2">02 磁芯与骨架</a>
+      <a href="#s3">03 九步计算</a>
+      <a href="#s4">04 工程判据</a>
+      <a href="#s5">05 绕制顺序</a>
+      <a href="#s6">06 材料规格</a>
+      <a href="#s7">07 电气测试</a>
+      <a href="#s8">08 工艺要求</a>
+      <a href="#s9">09 适用边界</a>
+    </nav>
+
+
+    <div class="doc-layout">
+      <aside class="side-toc" aria-label="章节导航">
+        <div class="hd">On this page</div>
+        <a href="#s1">01 设计输入</a>
+        <a href="#s2">02 磁芯与骨架</a>
+        <a href="#s3">03 九步计算</a>
+        <a href="#s4">04 工程判据</a>
+        <a href="#s5">05 绕制顺序</a>
+        <a href="#s6">06 材料规格</a>
+        <a href="#s7">07 电气测试</a>
+        <a href="#s8">08 工艺要求</a>
+        <a href="#s9">09 适用边界</a>
+      </aside>
+      <div class="doc-body">
+    <section class="chapter" id="s1">
+      <h2><span>01</span>设计输入</h2>
+      <p class="lead">输入决定后面全部中间量。母线电压按 Vac×√2 估算，目标 ΔB 用于反推占空比与峰值电流变化。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>参数</th><th>当前取值</th><th>单位</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>输入电压 Vac</td><td class="num">120</td><td>Vac</td><td>母线按 √2 倍估算，得到 Vin(dc) ≈ 169.7 V</td></tr>
+            <tr><td>开关频率 f</td><td class="num">55</td><td>kHz</td><td>V03 由原 65 kHz 下调至 55 kHz</td></tr>
+            <tr><td>目标磁通摆幅 ΔB</td><td class="num">0.30</td><td>T</td><td>用于反推占空比 D 与 ΔI，需低于 Bsat@100℃</td></tr>
+            <tr><td>电感量 L</td><td class="num">1.10</td><td>mH</td><td>1–3 脚测试值，公差 ±5%</td></tr>
+            <tr><td>漏感上限 Lk</td><td class="num">30</td><td>µH MAX</td><td>其余脚短接测试，三明治结构用于压低该值</td></tr>
+            <tr><td>初级电流密度 Jp</td><td class="num">5</td><td>A/mm²</td><td>用于线径选择与铜损估算</td></tr>
+            <tr><td>次级电流密度 Js</td><td class="num">10</td><td>A/mm²</td><td>副边单匝少、散热条件相对好</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">电流密度是设计取值而非实测工况。铜损按 Σ(J·Acu)²·R 估算，等价于假定各绕组都跑满设计电流密度，与真实 RMS 电流有差异，只作量级参考。</div>
+    </section>
+
+    <section class="chapter" id="s2">
+      <h2><span>02</span>磁芯与骨架</h2>
+      <p class="lead">磁芯与骨架尺寸取自供应商图纸；几何量用于窗口校核，磁参数用于气隙与磁导率反推。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>取值</th><th>单位</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>磁芯型号</td><td>EE1610 / PC44</td><td>—</td><td>磁芯与骨架基准</td></tr>
+            <tr><td>截面积 Ae</td><td class="num">40.36</td><td>mm²</td><td>磁通、ΔB、气隙计算</td></tr>
+            <tr><td>磁路长度 Le</td><td class="num">36.05</td><td>mm</td><td>有效磁导率与气隙计算</td></tr>
+            <tr><td>初始磁导率 μi</td><td class="num">2400</td><td>—</td><td>气隙公式中扣除磁芯本体磁阻</td></tr>
+            <tr><td>饱和磁密 Bsat@100℃</td><td class="num">0.39</td><td>T</td><td>ΔB 上限判据</td></tr>
+            <tr><td>绕线窗口（宽 × 高）</td><td class="num">10.25 × 5.50</td><td>mm</td><td>每层匝数与径向堆叠判据</td></tr>
+            <tr><td>胶带（宽 / 单圈厚）</td><td class="num">9.5 / 0.055</td><td>mm</td><td>层间绝缘占位</td></tr>
+            <tr><td>漆膜增厚 / TIW 增厚</td><td class="num">0.04 / 0.15</td><td>mm</td><td>由裸线径推线外径</td></tr>
+            <tr><td>排线系数 k</td><td class="num">1.06</td><td>—</td><td>计入排线不整齐造成的额外占位</td></tr>
+            <tr><td>铜电阻率 ρ</td><td class="num">0.0224</td><td>Ω·mm²/m</td><td>按 100℃ 附近取值</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">磁芯外形（mm）：A = 16.2、B = 7.5、C = 9.8、D = 3.9、E ≥ 11.5、F = 5.4。骨架 PIN 跨距 P = 21.0 ± 0.1、总宽 24.0、PIN 间距 3.8 ± 0.1；3D 模型按这组尺寸重建。</div>
+    </section>
+
+    <section class="chapter" id="s3">
+      <h2><span>03</span>九步计算：公式与代入</h2>
+      <p class="lead">顺序固定，每步只依赖前面的结果，便于单点核对与定位偏差。</p>
+
+      <div class="formula-block">1. Np = N1 + N4 = 34 + 43 = 77 T<br>   电感测试脚 1–3，即 N4(2-1) 与 N1(3-2) 串联</div>
+      <div class="formula-block">2. n = Np / Ns = 77 / 35 = 2.200<br>   辅助比 Na / Ns = 50 / 35 = 1.429</div>
+      <div class="formula-block">3. AL = L / Np² = 1.100e-3 / 77² = 185.5 nH/T²</div>
+      <div class="formula-block">4. μe = L·Le / (μ0·Np²·Ae) = 131.9　（μ0 = 4π×10⁻⁷）</div>
+      <div class="formula-block">5. g ≈ μ0·Np²·Ae / L − Le / μi = 0.258 mm<br>   忽略边缘效应与气隙扩散</div>
+      <div class="formula-block">6. Vin(dc) = Vac×√2 = 169.7 V<br>   D = ΔB·Np·Ae·f / Vin(dc) = 30.2 %<br>   ΔB = Vin·D / (Np·Ae·f) = 0.300 T<br>   ΔI = ΔB·Np·Ae / L = 0.848 A</div>
+      <div class="formula-block">7. tpl = ⌊窗口宽 / (线外径 × 排线系数)⌋<br>   N1：⌊10.25 / (0.270×1.06)⌋ = 35 匝/层，层数 = ⌈34/35⌉ = 1</div>
+      <div class="formula-block">8. 径向堆叠 = Σ(层数×线外径) + Σ(胶带圈数×单圈厚)<br>   = 0.27 + 0.86 + 0.19 + 0.54 + 8×0.055 = 2.30 mm<br>   （4 个绕组各包 2T 胶带，共 8 圈，每圈 0.055 mm）<br>   窗口径向占用 = 2.30 / 5.50 = 41.8 %</div>
+      <div class="formula-block">9. MLT(r) ≈ 2×(4.4+10.2) + 2πr　(mm)<br>   按各绕组层中心半径累加，总长 4.92 m<br>   各绕组分别 R = ρ·l/Acu（ρ = 0.0224 Ω·mm²/m），再求和：ΣR = 3.545 Ω<br>   Pcu = Σ(J·Acu)²·R = 0.221 W</div>
+
+      <p>按上述代入得到当前 V03 的完整结果：Np 77 T / Ns 35 T、n 2.20、AL 185.5 nH/T²、μe 131.9、气隙 0.258 mm、D 30.2 %、ΔB 0.300 T、ΔI 0.848 A、储能 395.1 µJ、铜截面 6.238 mm²、线长 4.92 m、DCR 3.545 Ω。</p>
+    </section>
+
+    <section class="chapter" id="s4">
+      <h2><span>04</span>工程判据</h2>
+      <p class="lead">工具每次重算都会自动跑这组判据，未通过项直接标黄或标红。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>判据</th><th>通过条件</th><th>当前结果</th></tr></thead>
+          <tbody>
+            <tr><td>结构</td><td>原边分段位于最内（N1）与最外（N4），副边与辅助绕组夹在中间</td><td><span class="tagc">三明治夹绕 · 通过</span></td></tr>
+            <tr><td>窗口径向占用</td><td>堆叠 ≤ 窗口高 5.50 mm；&gt; 80% 视为偏高</td><td>41.8 % · 通过</td></tr>
+            <tr><td>磁通摆幅</td><td>ΔB ≤ Bsat@100℃ 0.39 T</td><td>0.300 T · 通过</td></tr>
+            <tr><td>副边绝缘</td><td>使用 TIW-B 三层绝缘线，对应 P-S 2.5 kVac</td><td>N2 · TIW-B · 通过</td></tr>
+            <tr><td>层间胶带</td><td>每个绕组后 ≥ 2T</td><td>4 组 × 2T = 8T · 通过</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="chapter" id="s5">
+      <h2><span>05</span>绕制顺序</h2>
+      <p class="lead">由内到外：N1 → N2 → N3 → N4，每个绕组后各包 2T 胶带（9.5 mm 宽）。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>层序</th><th>绕组</th><th>角色</th><th>线规</th><th>线径 mm</th><th>股数</th><th>进出线脚</th><th>圈数 T</th><th>绕法</th><th>匝/层</th><th>层数</th><th>层厚 mm</th><th>胶带</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>N1</td><td>原边内段</td><td>2UEW</td><td class="num">0.23</td><td class="num">1</td><td>3 → 2</td><td class="num">34</td><td>密绕</td><td class="num">35</td><td class="num">1</td><td class="num">0.27</td><td class="num">2T</td></tr>
+            <tr><td>2</td><td>N2</td><td>副边</td><td>TIW-B</td><td class="num">0.28</td><td class="num">1</td><td>6 → 7</td><td class="num">35</td><td>密绕</td><td class="num">22</td><td class="num">2</td><td class="num">0.86</td><td class="num">2T</td></tr>
+            <tr><td>3</td><td>N3</td><td>辅助绕组</td><td>2UEW</td><td class="num">0.15</td><td class="num">1</td><td>4 → 5</td><td class="num">50</td><td>均绕</td><td class="num">50</td><td class="num">1</td><td class="num">0.19</td><td class="num">2T</td></tr>
+            <tr><td>4</td><td>N4</td><td>原边外段</td><td>2UEW</td><td class="num">0.23</td><td class="num">1</td><td>2 → 1</td><td class="num">43</td><td>密绕</td><td class="num">35</td><td class="num">2</td><td class="num">0.54</td><td class="num">2T</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">原边 N1(3-2) 与 N4(2-1) 在 PIN2 串联，分列最内与最外夹住副边，属三明治夹绕；43T 使 Np = 77T / Ns = 35T，匝比 2.2。层序、圈数、线径可在工具内直接改，表格与三视图同步重算。</div>
+    </section>
+
+    <section class="chapter" id="s6">
+      <h2><span>06</span>材料规格</h2>
+      <div class="specs">
+        <div class="spec"><div class="k">磁芯</div><div class="v">EE1610 / PC44</div></div>
+        <div class="spec"><div class="k">骨架</div><div class="v">EE1610 安规 / 胶木</div></div>
+        <div class="spec"><div class="k">漆包线</div><div class="v">2UEW ≥130℃</div></div>
+        <div class="spec"><div class="k">三层绝缘线</div><div class="v">TIW-B</div></div>
+        <div class="spec"><div class="k">绝缘系统</div><div class="v">Class B</div></div>
+        <div class="spec"><div class="k">胶带</div><div class="v">130℃ 聚酯薄膜</div></div>
+        <div class="spec"><div class="k">μi / Bs / Tc</div><div class="v">2400±25% · 510/390 mT · ≥215℃</div></div>
+        <div class="spec"><div class="k">Pcv @25/100/120℃</div><div class="v">600 / 300 / 380 mW/cm³</div></div>
+      </div>
+      <p style="margin-top:16px">默认磁材 PC44（TDK）：μi 2400 ± 25%、Bs 510 mT @25℃ / 390 mT @100℃、Tc ≥ 215℃、Pcv 600 / 300 / 380 mW/cm³ @25 / 100 / 120℃（100 kHz / 200 mT 正弦，Typ.）。TDK 现行 2022 版材质表未列 PC44（存量牌号），数值按旧版目录与多源核对。</p>
+      <p style="margin-top:12px">备选磁材 PC95（工具「磁芯材料」可切换）：μi 3300 ± 25%、Bs 530 mT @25℃ / 410 mT @100℃、Tc ≥ 215℃、Pcv 350 / 290 / 350 mW/cm³ @25 / 100 / 120℃（100 kHz / 200 mT 正弦，Typ.）。高温段损耗更低，μi 也更高，换料后需按新 μi 重算匝数与气隙。</p>
+      <h3 style="margin:22px 0 10px;font-size:15px">同档 / 升级候选（跨厂对照，Typ.）</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>牌号（厂商）</th><th>μi</th><th>Bs 25/100℃ (mT)</th><th>Pcv 25/100/120℃（DMR96 含 140℃）(mW/cm³)</th><th>Tc (℃)</th><th>定位 / 注意</th></tr></thead>
+          <tbody>
+            <tr><td>PC47（TDK）</td><td>2500 ± 25%</td><td>530 / 420</td><td>600 / 250 / 360</td><td>≥ 230</td><td>低损升级；重算匝数/气隙</td></tr>
+            <tr><td>TP4A（天通 TDG）</td><td>2400 ± 25%</td><td>510 / 390</td><td>600 / 300 / 400</td><td>≥ 215</td><td>PC44 同档二供；复核 AL</td></tr>
+            <tr><td>DMR44（东磁 DMEGC）</td><td>2400 ± 25%</td><td>510 / 400</td><td>600 / 300 / 380</td><td>≥ 215</td><td>PC44 同档二供</td></tr>
+            <tr><td>DMR95（东磁 DMEGC）</td><td>3300 ± 25%</td><td>530 / 410</td><td>350 / 310 / 350</td><td>≥ 215</td><td>PC95 同档；100℃ 310</td></tr>
+            <tr><td>DMR96（东磁 DMEGC）</td><td>3300 ± 25%</td><td>540 / 430</td><td>290 / 280 / 320 / 370</td><td>≥ 215</td><td>宽温 -20~140℃；高 Bs（后一值 140℃）</td></tr>
+            <tr><td>Fi395（SUMIDA）</td><td>2600 ± 25%</td><td>≈530 / ≈415</td><td>≈380 / ≈310 / ≈340*</td><td>≥ 235</td><td>宽温 25–160℃；H≈1200 A/m；*曲线</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn" style="margin-top:14px">注意：TP4C（天通，μi 3200）是 40–50℃ 低温优化料，100℃ Pcv 约 660 mW/cm³，<b>不能作为 PC95 的高温替代</b>；跨厂同档仅作选型参考，不能直接互换（AL 公差、骨架配合、绝缘耐压需重新验证）。Pcv 口径统一为 100 kHz / 200 mT 正弦、Typ. 值（mW/cm³ = kW/m³）；常规 25/100/120℃，DMR96 另列 140℃ 370 mW/cm³。来源：TDK 材质特性表（2022-05）、天通材料特性表（2022-07）、东磁材料特性（DMR96 REV.B 2016-07）、SUMIDA Fi395 数据表（2022-11）；PC44 采用旧版 TDK 目录与多源核对值，量产以规格书/承认书为准。</div>
+    </section>
+
+    <section class="chapter" id="s7">
+      <h2><span>07</span>电气测试</h2>
+      <ul class="list">
+        <li>电感 L：10 kHz / 1.0 V，1–3 脚，±5%。</li>
+        <li>漏感 Lk：10 kHz / 1.0 V，其余脚短接，MAX 30 µH。</li>
+        <li>耐压：60 s / 0.5 mA；P-S 2.5 kVac；P-CORE、S-CORE 与所有层间 1.5 kVac，无击穿飞弧。</li>
+        <li>美规 PRI-SEC：120 / 277 / 347 V 分别对应 2500 / 3750 / 4200 Vac。</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="s8">
+      <h2><span>08</span>工艺要求</h2>
+      <ul class="list">
+        <li>PIN2 成品剪去 2/3，不超过挡板高度。</li>
+        <li>印字含料号与绝缘系统号。</li>
+        <li>真空浸漆。</li>
+        <li>骨架、线圈、胶带、套管、凡立水需 130℃ 绝缘系统认证。</li>
+        <li>每绕组均匀平整绕满每层。</li>
+        <li>中柱磨气隙达感量。</li>
+        <li>出线交叉加套管。</li>
+        <li>工艺细节与可靠性由供应商负责。</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="s9">
+      <h2><span>09</span>适用边界</h2>
+      <p>这套计算是一阶工程估算，用于设计核对与打样前预判，替代不了设计评审与实测。具体边界如下：</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>环节</th><th>简化/假设</th><th>影响方向</th></tr></thead>
+          <tbody>
+            <tr><td>母线电压</td><td>按 Vac×√2 估算，未计压降与纹波</td><td>实际 D 略大或略小</td></tr>
+            <tr><td>气隙</td><td>忽略边缘效应与气隙扩散</td><td>实际感量常高于计算值，需实测修正</td></tr>
+            <tr><td>平均匝长</td><td>MLT ≈ 2×(4.4+10.2) + 2πr，按层中心半径递增</td><td>DCR 为估算值</td></tr>
+            <tr><td>铜损</td><td>按 J·Acu 而非实测 RMS 电流</td><td>不等于真实工况损耗</td></tr>
+            <tr><td>窗口校核</td><td>只算径向堆叠，未逐层排布导线</td><td>排线不整齐需留余量</td></tr>
+            <tr><td>3D 模型</td><td>按 EE1610 尺寸重建的等比例示意；层厚放大 1.2×、气隙放大显示；匝线纹理按圈数示意</td><td>非供应商 3D 原档，不代表逐匝位置</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">3D 视图用于理解层叠关系与半剖结构，不作为开模或装配依据；气隙、层厚在图中被放大以便观察，不能按图量取尺寸。</div>
+    </section>
+
+    <div class="cta-band" style="margin:10px 0 40px">
+      <div>
+        <h2>口径清楚了，回工具里改一版</h2>
+        <p>把圈数、线径、层序按你的方案调整，右侧结果与三张图会同步重算；需要评审时导出绕制表 CSV 或打印 PDF。</p>
+      </div>
+      <a class="btn btn-primary" href="tool.html">进入设计工具 →</a>
+    </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="./">
+        <span class="brand-mark">MG</span>
+        <span class="brand-text"><b>MAGNETICS</b><span>绕组设计 · 结构可视化</span></span>
+      </a>
+      <p>本页数值与公式均对应当前设计版本 V03（EE1610_1.1mH · 55 kHz）。磁芯与骨架尺寸取自供应商图纸，电气判据与工艺口径以项目设计文件为准。</p>
+    </div>
+    <div class="foot-links">
+      <div class="foot-col">
+        <h3>站点</h3>
+        <a href="./">概览</a>
+        <a href="tool.html">设计工具</a>
+        <a href="guide.html">计算口径</a>
+      </div>
+      <div class="foot-col">
+        <h3>版本</h3>
+        <span>设计版本 V03</span>
+        <span>EE1610_1.1mH · 55 kHz</span>
+        <span class="mono">offline-ready</span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bar">
+    <span>© <span data-year>2026</span> Magnetics · 变压器绕组设计与 3D 可视化</span>
+    <span class="mono">计算在本地 · 参数不上传</span>
+  </div>
+</footer>
+
+</body>
+</html>

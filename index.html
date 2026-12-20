@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 配色在首屏之前定下来，避免切换时闪一下 -->
+<script>try{var m=document.cookie.match(/wd_theme=([a-z-]+)/),t=m?m[1]:localStorage.getItem("wd.theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<title>Magnetics · 变压器绕组设计与 3D 可视化</title>
+<meta name="description" content="面向 EE1610 / PC44 反激变压器的绕组设计站点：参数化计算原边匝数、匝比、气隙、占空比与窗口占用，并用层叠剖面、骨架截面与可旋转 3D 模型核对绕制结构。计算全部在浏览器本地完成。">
+<meta name="keywords" content="变压器绕组设计,反激变压器,EE1610,PC44,三明治绕法,漏感,气隙,3D可视化">
+<meta name="author" content="Magnetics">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://www.magnetics.wx-seastar.cn/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Magnetics · 变压器绕组设计与 3D 可视化">
+<meta property="og:description" content="EE1610 / PC44 反激变压器绕组设计：参数化计算、三视图核对、绕制顺序表导出，离线可用。">
+<meta property="og:url" content="https://www.magnetics.wx-seastar.cn/">
+<meta property="og:site_name" content="Magnetics">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/styles/tokens.css">
+<link rel="stylesheet" href="/src/styles/base.css">
+<link rel="stylesheet" href="/src/styles/layout.css">
+<link rel="stylesheet" href="/src/styles/components.css">
+<link rel="stylesheet" href="/src/styles/pages/home.css">
+<link rel="stylesheet" href="/src/styles/design.css">
+<script type="module" src="/src/scripts/site.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">
+      <span class="brand-mark">MG</span>
+      <span class="brand-text"><b>MAGNETICS</b><span>绕组设计 · 结构可视化</span></span>
+    </a>
+    <nav class="nav">
+      <a class="on" href="./">概览</a>
+      <a href="tool.html">设计工具</a>
+      <a href="guide.html">计算口径</a>
+      <a href="#materials">材料与规格</a>
+      <a href="#workflow">设计流程</a>
+    </nav>
+    <div class="top-actions" id="topbarActions">
+      <a class="top-cta" href="tool.html">打开工具 →</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow"><i></i>EE1610 / PC44 · 反激变压器</span>
+      <span class="label brand" style="margin-left:8px">设计版本 V03 · 已校验</span>
+      <h1>把绕组结构<em>算清楚</em>，<br>也把层叠关系<em>看清楚</em></h1>
+      <p class="hero-sub">
+        给定输入电压、开关频率、目标 ΔB 与电感量，从匝数、匝比、气隙一路算到窗口占用与铜损；
+        同一份参数立刻映射为层间剖面、骨架截面与可旋转的 3D 实物模型，改动任一格即时重算。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="tool.html">进入设计工具 →</a>
+        <a class="btn btn-ghost" href="guide.html">查看计算口径</a>
+      </div>
+      <p class="hero-note">
+        全部计算与图形渲染在浏览器本地完成，参数不出本机 · <span class="u-mono">V03 / offline-ready</span> · 免安装
+      </p>
+    </div>
+
+    <aside class="panel" aria-label="当前设计的关键结果">
+      <div class="panel-head">
+        <span>当前设计 V03 · EE1610_1.1mH</span>
+        <span class="dot"><i></i>已校验</span>
+      </div>
+      <div class="kv">
+        <div class="hi"><div class="k">原边总匝数 Np</div><div class="v">77 <small>T</small></div></div>
+        <div><div class="k">副边匝数 Ns</div><div class="v">35 <small>T</small></div></div>
+        <div><div class="k">匝比 n = Np/Ns</div><div class="v">2.20</div></div>
+        <div><div class="k">电感量 L</div><div class="v">1.10 <small>mH</small></div></div>
+        <div><div class="k">中柱气隙 g</div><div class="v">0.258 <small>mm</small></div></div>
+        <div><div class="k">实际 ΔB</div><div class="v">0.300 <small>T</small></div></div>
+        <div><div class="k">径向堆叠</div><div class="v">2.30 <small>mm</small></div></div>
+        <div class="hi"><div class="k">窗口径向占用</div><div class="v">41.8 <small>%</small></div></div>
+      </div>
+      <div class="panel-foot">结构：三明治夹绕（N1 → N2 → N3 → N4，层间各 2T 胶带）</div>
+    </aside>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <div class="strip-item"><div class="k">磁芯</div><div class="v">EE1610 / PC44</div></div>
+    <div class="strip-item"><div class="k">开关频率</div><div class="v">55 kHz</div></div>
+    <div class="strip-item"><div class="k">绕组数</div><div class="v">4 组 · N1–N4</div></div>
+    <div class="strip-item"><div class="k">绕线窗口</div><div class="v">10.25 × 5.50 mm</div></div>
+    <div class="strip-item"><div class="k">漏感上限</div><div class="v">30 µH MAX</div></div>
+  </div>
+</div>
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Three Views</div>
+        <h2>同一组参数，三种核对方式</h2>
+        <p>绕组设计出错，多半出在“层叠顺序”和“窗口余量”这两处。工具用三个视图交叉验证同一份数据：数字对得上，图也要对得上。</p>
+      </div>
+
+      <div class="views">
+        <article class="view-card">
+          <div class="view-fig" aria-hidden="true">
+            <svg width="230" height="132" viewBox="0 0 230 132" role="img">
+              <rect x="18" y="118" width="194" height="6" fill="#ded7c4"/>
+              <rect x="18" y="124" width="194" height="5" fill="#4b5563"/>
+              <rect x="18" y="96" width="194" height="20" fill="#2563eb" opacity=".92"/>
+              <rect x="18" y="91" width="194" height="5" fill="#e0a83b" opacity=".55"/>
+              <rect x="18" y="72" width="194" height="19" fill="#dc2626" opacity=".9"/>
+              <rect x="18" y="67" width="194" height="5" fill="#e0a83b" opacity=".55"/>
+              <rect x="18" y="54" width="194" height="13" fill="#16a34a" opacity=".9"/>
+              <rect x="18" y="49" width="194" height="5" fill="#e0a83b" opacity=".55"/>
+              <rect x="18" y="28" width="194" height="21" fill="#7c3aed" opacity=".9"/>
+              <rect x="18" y="23" width="194" height="5" fill="#e0a83b" opacity=".55"/>
+              <g fill="#8493a3" font-family="ui-monospace,monospace" font-size="8">
+                <text x="196" y="39">N4</text><text x="196" y="65">N3</text>
+                <text x="196" y="85">N2</text><text x="196" y="110">N1</text>
+              </g>
+              <line x1="14" y1="23" x2="14" y2="118" stroke="#0f4c81" stroke-width="1"/>
+              <path d="M11 28 L14 23 L17 28" fill="none" stroke="#0f4c81" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="view-body">
+            <h3><span>01</span>绕制层叠 · 层间剖面</h3>
+            <p>按真实径向厚度成比例的条带，从贴骨架的最内层排到最外层，胶带层单独标出。</p>
+            <ul>
+              <li>条带高度 ∝ 层数 × 线外径</li>
+              <li>点击条带高亮对应绕组</li>
+              <li>层序可上下移动，三明治判据随之变化</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="view-card">
+          <div class="view-fig" aria-hidden="true">
+            <svg width="230" height="132" viewBox="0 0 230 132" role="img">
+              <g fill="none">
+                <rect x="52" y="18" width="126" height="96" stroke="#4b5563" stroke-width="1.4"/>
+                <rect x="58" y="23" width="114" height="86" stroke="#7c3aed" stroke-width="2.4"/>
+                <rect x="61" y="26" width="108" height="80" stroke="#e0a83b" stroke-width="1.2" opacity=".85"/>
+                <rect x="63" y="28" width="104" height="76" stroke="#16a34a" stroke-width="2.4"/>
+                <rect x="66" y="31" width="98" height="70" stroke="#e0a83b" stroke-width="1.2" opacity=".85"/>
+                <rect x="68" y="33" width="94" height="66" stroke="#dc2626" stroke-width="3"/>
+                <rect x="71" y="36" width="88" height="60" stroke="#e0a83b" stroke-width="1.2" opacity=".85"/>
+                <rect x="73" y="38" width="84" height="56" stroke="#2563eb" stroke-width="3"/>
+                <rect x="76" y="41" width="78" height="50" stroke="#0f4c81" stroke-width="1.4"/>
+              </g>
+              <rect x="86" y="51" width="48" height="40" fill="#5a6472"/>
+              <text x="99" y="70" fill="#fff" font-family="ui-monospace,monospace" font-size="7">PC44</text>
+              <text x="99" y="79" fill="#dbe3ec" font-family="ui-monospace,monospace" font-size="7">中柱</text>
+            </svg>
+          </div>
+          <div class="view-body">
+            <h3><span>02</span>骨架截面 · 同心层</h3>
+            <p>俯视看骨架窗口：每圈代表一个径向层，磁芯中柱与气隙位置一并标出。</p>
+            <ul>
+              <li>层厚与窗口高同尺度比较</li>
+              <li>直观判断“绕不下”还是“余量够”</li>
+              <li>环带可点击，联动右侧结果</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="view-card">
+          <div class="view-fig" aria-hidden="true">
+            <svg width="230" height="132" viewBox="0 0 230 132" role="img">
+              <g stroke-linejoin="round">
+                <path d="M115 66 L142 52 L169 66 L142 80 Z" fill="#6b7280"/>
+                <path d="M115 66 L115 78 L142 92 L142 80 Z" fill="#4b5563"/>
+                <path d="M169 66 L169 78 L142 92 L142 80 Z" fill="#3f4854"/>
+                <path d="M112 62 L142 47 L172 62 L172 66 L142 81 L112 66 Z" fill="#2563eb" opacity=".9"/>
+                <path d="M112 50 L142 35 L172 50 L172 54 L142 69 L112 54 Z" fill="#dc2626" opacity=".9"/>
+                <path d="M112 38 L142 23 L172 38 L172 42 L142 57 L112 42 Z" fill="#16a34a" opacity=".9"/>
+                <path d="M142 23 L142 12" stroke="#0f4c81" stroke-width="1"/>
+                <path d="M142 12 L150 15 L142 18 Z" fill="#0f4c81"/>
+              </g>
+              <g fill="#8493a3" font-family="ui-monospace,monospace" font-size="8">
+                <text x="176" y="52">N4</text><text x="176" y="40">N3</text><text x="176" y="28">N2</text>
+              </g>
+            </svg>
+          </div>
+          <div class="view-body">
+            <h3><span>03</span>3D 实物 · 可旋转</h3>
+            <p>按磁芯与骨架尺寸重建的等比例示意模型，支持半剖与爆炸展开，看清每层怎么套上去。</p>
+            <ul>
+              <li>拖动旋转、滚轮缩放、双击复位</li>
+              <li>半剖看内部绕组，爆炸展开逐层分离</li>
+              <li>点击层可高亮并显示该层明细</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section alt" id="workflow">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Workflow</div>
+        <h2>从输入到交付，四步走完</h2>
+        <p>输入、核对、判据、导出是一条闭环。每一步都保留中间量，方便在评审会上逐项追问。</p>
+      </div>
+      <div class="u-grid u-grid-4">
+        <div class="card"><div class="card-head"><span class="label brand">STEP 01</span></div><h3>设定条件</h3><p>电压、频率、ΔB、电感量与电流密度；磁芯材料默认 PC44，可切 PC95、PC47 及 TP4A / DMR44 / DMR95 / DMR96 / Fi395 候选。</p></div>
+        <div class="card"><div class="card-head"><span class="label brand">STEP 02</span></div><h3>核对结构</h3><p>层叠剖面、骨架截面与 3D 实物共用一份数据，任一格改动三处同时重绘。</p></div>
+        <div class="card"><div class="card-head"><span class="label brand">STEP 03</span></div><h3>过工程判据</h3><p>窗口余量、ΔB 对 Bsat、三明治结构、层间胶带逐条判定，超限直接标出。</p></div>
+        <div class="card"><div class="card-head"><span class="label brand">STEP 04</span></div><h3>导出交付</h3><p>参数 JSON、绕制表 CSV、当前视图 PNG、打印 PDF；也可复制设计摘要或带参数链接分享。</p></div>
+      </div>
+      <div class="notice" style="margin-top:22px"><b>口径提示：</b>3D 模型按 EE1610 尺寸等比例重建，层厚放大 1.2×、气隙放大显示，不能按图量取尺寸；所有电气量为一阶工程估算，以实测为准。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Capabilities</div>
+        <h2>工具能做什么</h2>
+        <p>从设计条件到可交付的绕制表，一条链路走完；每个数字都带公式和代入过程，可以手工复核。</p>
+      </div>
+      <div class="caps">
+        <div class="cap">
+          <h3>参数化绕组设计</h3>
+          <p>输入 Vac、f、ΔB、L、J 与磁芯/骨架尺寸，直接得到 Np、Ns、匝比、AL、μe 与中柱气隙。</p>
+        </div>
+        <div class="cap">
+          <h3>窗口与堆叠校核</h3>
+          <p>按窗口宽、线外径与排线系数算每层匝数、层数与层厚，给出径向堆叠、窗口占用与铜占比。</p>
+        </div>
+        <div class="cap">
+          <h3>三视图联动</h3>
+          <p>层间剖面、骨架截面、3D 模型共用同一份数据，任一格改动三处同时重绘。</p>
+        </div>
+        <div class="cap">
+          <h3>工程判据自检</h3>
+          <p>三明治结构、窗口余量、ΔB 对 Bsat、副边绝缘线、层间胶带逐条判定，超限直接标红。</p>
+        </div>
+        <div class="cap">
+          <h3>绕制顺序表</h3>
+          <p>由内到外逐层列出线规、股数、进出线脚、圈数、绕向、胶带与备注，可就地编辑与上下调序。</p>
+        </div>
+        <div class="cap">
+          <h3>结果可带走</h3>
+          <p>导出参数 JSON、绕制表 CSV、当前视图 PNG，或直接打印成 PDF 用于评审与打样沟通。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Calculation Chain</div>
+        <h2>计算链路：九步，每步可追溯</h2>
+        <p>工具按固定顺序推进，任一步的中间量与代入值都在“计算过程”面板里展开，便于定位偏差来源。</p>
+      </div>
+      <div class="formula">
+        <div class="f-row"><div class="n">1</div><div class="t"><b>原边匝数 Np</b><code>Np = N1 + N4（分段串联，测试脚 1–3）</code></div></div>
+        <div class="f-row"><div class="n">2</div><div class="t"><b>匝比 n</b><code>n = Np / Ns ＝ 77 / 35 = 2.20</code></div></div>
+        <div class="f-row"><div class="n">3</div><div class="t"><b>电感常数 AL</b><code>AL = L / Np² ＝ 185.5 nH/T²</code></div></div>
+        <div class="f-row"><div class="n">4</div><div class="t"><b>有效磁导率 μe</b><code>μe = L·Le / (μ0·Np²·Ae)</code></div></div>
+        <div class="f-row"><div class="n">5</div><div class="t"><b>中柱气隙 g</b><code>g ≈ μ0·Np²·Ae/L − Le/μi ＝ 0.258 mm</code></div></div>
+        <div class="f-row"><div class="n">6</div><div class="t"><b>占空比与 ΔB</b><code>D = ΔB·Np·Ae·f / Vin(dc) ＝ 30.2 %</code></div></div>
+        <div class="f-row"><div class="n">7</div><div class="t"><b>每层匝数与层数</b><code>tpl = ⌊窗口宽 / (线外径 × 排线系数)⌋</code></div></div>
+        <div class="f-row"><div class="n">8</div><div class="t"><b>径向堆叠</b><code>Σ(层数×线外径) + Σ(胶带圈数×单圈厚) ＝ 2.30 mm</code></div></div>
+        <div class="f-row"><div class="n">9</div><div class="t"><b>线长与铜损</b><code>MLT(r) ≈ 2×(4.4+10.2) + 2πr；Pcu = Σ(J·Acu)²·R</code></div></div>
+        <div class="f-row"><div class="n">·</div><div class="t"><b>结构判据</b><code>原边分段夹住副边 → 三明治夹绕，压低漏感（≤30 µH）</code></div></div>
+      </div>
+      <div style="margin-top:18px">
+        <a class="btn btn-ghost" href="guide.html">展开完整公式、假设与边界 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="materials">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">Materials &amp; Specs</div>
+        <h2>当前设计的材料与规格口径</h2>
+        <p>材料牌号、绝缘系统与测试条件均取自项目设计文件，工具内不另行假定。</p>
+      </div>
+      <div class="specs">
+        <div class="spec"><div class="k">磁芯</div><div class="v">EE1610 / PC44</div></div>
+        <div class="spec"><div class="k">初始磁导率 μi</div><div class="v">2400 ±25%</div></div>
+        <div class="spec"><div class="k">饱和磁密 Bs</div><div class="v">510 / 390 mT</div></div>
+        <div class="spec"><div class="k">居里温度 Tc</div><div class="v">≥ 215 ℃</div></div>
+        <div class="spec"><div class="k">漆包线</div><div class="v">2UEW ≥130℃</div></div>
+        <div class="spec"><div class="k">三重绝缘线</div><div class="v">TIW-B</div></div>
+        <div class="spec"><div class="k">绝缘系统</div><div class="v">Class B / 130℃</div></div>
+        <div class="spec"><div class="k">层间胶带</div><div class="v">2T × 9.5 mm</div></div>
+      </div>
+      <h3 style="margin:34px 0 14px">磁材对照 · 换料先看这里</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--t-text-2)">Pcv 统一口径：100 kHz / 200 mT 正弦，Typ. 值（mW/cm³ = kW/m³），常规三点温度 25 / 100 / 120℃，DMR96 另列 140℃（370 mW/cm³）。同档候选仅作选型参考，不能直接互换。</p>
+      <div class="mat-switch" role="group" aria-label="磁材对照切换">
+        <button type="button" data-mat="PC44" class="on">PC44（默认）</button>
+        <button type="button" data-mat="PC95">PC95（备选）</button>
+        <button type="button" data-mat="PC47">PC47（低损升级）</button>
+        <button type="button" data-mat="TP4A">TP4A（天通 · 同档）</button>
+        <button type="button" data-mat="DMR44">DMR44（东磁 · 同档）</button>
+        <button type="button" data-mat="DMR95">DMR95（东磁 · 同档）</button>
+        <button type="button" data-mat="DMR96">DMR96（东磁 · 宽温）</button>
+        <button type="button" data-mat="Fi395">Fi395（SUMIDA · 宽温）</button>
+      </div>
+      <div class="mat-panel on" data-mat="PC44"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="PC95"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="PC47"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="TP4A"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="DMR44"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="DMR95"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="DMR96"><div class="mat-table"></div></div>
+      <div class="mat-panel" data-mat="Fi395"><div class="mat-table"></div></div>
+      <div class="callout" style="margin-top:22px">
+        耐压口径：P-S 2.5 kVac（60 s / 0.5 mA）；P-CORE、S-CORE 与所有层间 1.5 kVac。美规 PRI-SEC 按 120 / 277 / 347 V 分别取 2500 / 3750 / 4200 Vac。材料数据取自 TDK、天通 TDG、东磁 DMEGC、SUMIDA 公开材质特性表（抓取 2026-12-20），量产以规格书/承认书为准；TP4C 为 40–50℃ 低温优化料（100℃ 约 660 mW/cm³），不作 PC95 高温替代。工具「磁芯材料」可切换。
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-kicker">FAQ</div>
+        <h2>常见疑问</h2>
+        <p>先把边界说清楚，再谈结果可信度。</p>
+      </div>
+      <div class="faq u-grid-2" style="display:grid">
+        <details><summary>计算结果能直接用于开模或量产吗？</summary><p>不能。所有电气量为一阶工程估算（母线按 √2、气隙忽略边缘效应、铜损按设计电流密度），用于设计核对与打样前预判，最终以实测与设计评审为准。</p></details>
+        <details><summary>3D 模型上的尺寸可以量取吗？</summary><p>不可以。模型按 EE1610 尺寸等比例重建示意，层厚放大 1.2×、气隙放大显示，仅为看清层叠关系。结构尺寸以供应商图纸与骨架规格为准。</p></details>
+        <details><summary>参数会不会上传到服务器？</summary><p>不会。计算与渲染全部在浏览器本地完成，参数不出本机；本地保存走 localStorage，导出文件也由浏览器直接生成。</p></details>
+        <details><summary>换磁芯材料要改哪些地方？</summary><p>在工具页「磁芯材料」切换后，μi、Bsat、损耗口径会同步更新，匝数与气隙按新 μi 重算；同时要复核窗口堆叠与温升，不能只换牌号。同档候选（TP4A、DMR44、PC47、DMR95、DMR96、Fi395）仅作参考，不能直接互换。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>直接改参数，看结构跟着变</h2>
+          <p>打开工具即可在 V03 基础上调圈数、换线径、调层序；右侧结果与三张图会同步重算，无需安装任何软件。</p>
+        </div>
+        <a class="btn btn-primary" href="tool.html">进入设计工具 →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="./">
+        <span class="brand-mark">MG</span>
+        <span class="brand-text"><b>MAGNETICS</b><span>绕组设计 · 结构可视化</span></span>
+      </a>
+      <p>本工具为辅助计算软件：磁芯与骨架尺寸取自供应商图纸，电气判据、绕制工艺与参数口径以项目设计文件为准；所有电气量为一阶工程估算，供设计核对与打样前预判，不替代设计评审，最终以实测为准。</p>
+    </div>
+    <div class="foot-links">
+      <div class="foot-col">
+        <h3>站点</h3>
+        <a href="./">概览</a>
+        <a href="tool.html">设计工具</a>
+        <a href="guide.html">计算口径</a>
+      </div>
+      <div class="foot-col">
+        <h3>工程口径</h3>
+        <a href="guide.html#s3">九步计算</a>
+        <a href="guide.html#s4">工程判据</a>
+        <a href="guide.html#s9">适用边界</a>
+      </div>
+      <div class="foot-col">
+        <h3>版本</h3>
+        <span>设计版本 V03</span>
+        <span>EE1610_1.1mH · 55 kHz</span>
+        <span class="mono">offline-ready · v0.5</span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bar">
+    <span>© <span data-year>2026</span> Magnetics · 变压器绕组设计与 3D 可视化</span>
+    <span class="mono">计算在本地 · 参数不上传</span>
+  </div>
+</footer>
+
+</body>
+</html>

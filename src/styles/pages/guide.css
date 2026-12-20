@@ -1,0 +1,50 @@
+/* Magnetics · 口径页专有 —— 由 assets/site.css 拆分而来，视觉升级见 design.css */
+
+/* ---------------- 内容页（设计口径） ---------------- */
+.doc{padding:44px 0 20px}
+.doc-head{max-width:760px;margin-bottom:30px}
+.doc-head h1{font-size:30px;line-height:1.3}
+.doc-head p{margin-top:12px;color:var(--ink-2);font-size:14.5px}
+.toc{
+  display:flex;flex-wrap:wrap;gap:7px;margin:0 0 34px;padding:14px 16px;
+  background:var(--card);border:1px solid var(--line);border-radius:9px;
+}
+.toc a{
+  font-size:12.5px;padding:5px 11px;border-radius:6px;background:var(--t-surface-2);color:var(--ink-2);
+  border:1px solid var(--line-soft);
+}
+.toc a:hover{background:var(--brand-wash);color:var(--brand);border-color:#cfe0f0}
+.chapter{margin-bottom:44px;scroll-margin-top:82px}
+.chapter > h2{
+  font-size:19px;display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.chapter > h2 span{font:700 11px/1 var(--mono);color:var(--brand);background:var(--brand-wash);padding:4px 8px;border-radius:5px}
+.chapter p{margin:10px 0;color:var(--ink-2);font-size:14px}
+.chapter .lead{font-size:14.5px;color:var(--ink)}
+.callout{
+  margin:14px 0;padding:13px 16px;border-left:3px solid var(--brand-2);background:var(--brand-wash);
+  border-radius:6px;font-size:13px;color:var(--brand-ink);line-height:1.8;
+}
+.callout.warn{border-left-color:var(--warn);background:#fff6e8;color:#7a4b00}
+.formula-block{
+  margin:14px 0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  font:13px/1.9 var(--mono);color:var(--ink);overflow-x:auto;
+}
+.list{margin:10px 0;padding-left:0;list-style:none;counter-reset:li}
+.list li{
+  counter-increment:li;display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line-soft);
+  font-size:13.5px;color:var(--ink-2);
+}
+.list li::before{
+  content:counter(li,decimal-leading-zero);font:700 11px/1.9 var(--mono);color:var(--brand);flex:none;
+}
+.list li:last-child{border-bottom:none}
+
+/* 材料规格 / 概览卡片网格（与首页 .specs 同口径；guide.html 不加载 home.css） */
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.spec{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.spec .k{font-size:11px;color:var(--ink-3)}
+.spec .v{font:700 14px/1.4 var(--mono);margin-top:5px;color:var(--brand-ink)}
+@media(max-width:1000px){.specs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.specs{grid-template-columns:1fr}}

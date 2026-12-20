@@ -1,0 +1,52 @@
+/* Magnetics · 首页专有 —— 由 assets/site.css 拆分而来，视觉升级见 design.css */
+
+/* ---------------- 视图卡 ---------------- */
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.views{grid-template-columns:1fr}}
+.view-card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;transition:.18s;
+}
+.view-card:hover{box-shadow:var(--shadow);border-color:#c8dcec}
+.view-fig{height:150px;background:var(--t-surface-2);border-bottom:1px solid var(--line-soft);display:grid;place-items:center;overflow:hidden}
+.view-body{padding:16px 18px 18px}
+.view-body h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.view-body h3 span{
+  display:inline-grid;place-items:center;width:21px;height:21px;border-radius:5px;
+  background:var(--brand-wash);color:var(--brand);font:700 11px/1 var(--mono);
+}
+.view-body p{margin-top:8px;font-size:13px;color:var(--ink-2);line-height:1.75}
+.view-body ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.view-body li{font-size:12.5px;color:var(--ink-3);display:flex;gap:7px}
+.view-body li::before{content:"·";color:var(--brand-2);font-weight:700}
+
+/* ---------------- 能力清单 ---------------- */
+.caps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.caps{grid-template-columns:1fr}}
+.cap{
+  padding:20px 20px 18px;background:var(--card);border:1px solid var(--line);border-radius:11px;
+  border-top:3px solid var(--brand);
+}
+.cap h3{font-size:14.5px}
+.cap p{margin-top:7px;font-size:13px;color:var(--ink-2);line-height:1.75}
+
+/* ---------------- 计算口径 ---------------- */
+.formula{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:900px){.formula{grid-template-columns:1fr}}
+.f-row{
+  display:flex;gap:12px;align-items:baseline;padding:12px 15px;background:var(--card);
+  border:1px solid var(--line);border-left:3px solid var(--brand-2);border-radius:7px;
+}
+.f-row .n{font:700 11px/1 var(--mono);color:var(--brand);flex:none;width:16px}
+.f-row .t{flex:1;min-width:0}
+.f-row .t b{display:block;font-size:13px;margin-bottom:3px}
+.f-row .t code{font:12px/1.6 var(--mono);color:var(--ink-2);word-break:break-word}
+
+/* ---------------- 规格 ---------------- */
+.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1000px){.specs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.specs{grid-template-columns:1fr}}
+.spec{padding:16px 17px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.spec .k{font-size:11px;color:var(--ink-3)}
+.spec .v{font:700 14px/1.4 var(--mono);margin-top:5px;color:var(--brand-ink)}
+

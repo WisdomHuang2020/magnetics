@@ -1,0 +1,278 @@
+/* ============================================================
+ * wd-theme.css —— 站点统一配色内核（8 套可选主题）
+ * ------------------------------------------------------------
+ * 只定义 --t-* 通用令牌与切换器外观，不碰任何具体站的布局。
+ * 各站在自己的样式里把本地令牌映射到 --t-*，例如：
+ *     :root { --bg: var(--t-bg); --ink: var(--t-text); ... }
+ * 色值取自 www.power-knowledge.tech 的 8 套主题，id / 名称 / 圆点一致。
+ *
+ * 切换：<html data-theme="sea-salt">，未设时用 :root 里的默认值。
+ * ============================================================ */
+
+:root,
+:root[data-theme="sea-salt"] {
+  --t-bg: #eef7f7;
+  --t-surface: #ffffff;
+  --t-surface-2: #f8fdfd;
+  --t-border: #c4dcda;
+  --t-border-soft: #dceae9;
+  --t-text: #123033;
+  --t-text-2: #416064;
+  --t-text-3: #6e8b8d;
+  --t-brand: #0e7490;
+  --t-brand-2: #1294b0;
+  --t-brand-3: #0a566c;
+  --t-tint: #e2f1f3;
+  --t-on-brand: #ffffff;
+  --t-panel: #123033;
+  --t-panel-2: #1b4045;
+  --t-panel-text: #eef7f7;
+  --t-panel-muted: rgba(238, 247, 247, 0.62);
+}
+
+:root[data-theme="dark-teal"] {
+  --t-bg: #0a0a0a;
+  --t-surface: #171717;
+  --t-surface-2: #262626;
+  --t-border: #404040;
+  --t-border-soft: #2e2e2e;
+  --t-text: #f5f5f5;
+  --t-text-2: #a3a3a3;
+  --t-text-3: #737373;
+  --t-brand: #14b8a6;
+  --t-brand-2: #2dd4bf;
+  --t-brand-3: #0f766e;
+  --t-tint: rgba(20, 184, 166, 0.12);
+  --t-on-brand: #04201d;
+  --t-panel: #101413;
+  --t-panel-2: #1d2422;
+  --t-panel-text: #f1f4f2;
+  --t-panel-muted: rgba(241, 244, 242, 0.6);
+}
+
+:root[data-theme="blue"] {
+  --t-bg: #f6f7f9;
+  --t-surface: #ffffff;
+  --t-surface-2: #fcfcfd;
+  --t-border: #d3d9e0;
+  --t-border-soft: #e4e7eb;
+  --t-text: #14171c;
+  --t-text-2: #4b535e;
+  --t-text-3: #6b7480;
+  --t-brand: #0070c0;
+  --t-brand-2: #0a86dd;
+  --t-brand-3: #0050a0;
+  --t-tint: #e6f1fa;
+  --t-on-brand: #ffffff;
+  --t-panel: #14171c;
+  --t-panel-2: #1e242c;
+  --t-panel-text: #f2f6fa;
+  --t-panel-muted: rgba(242, 246, 250, 0.62);
+}
+
+:root[data-theme="navy-tech"] {
+  --t-bg: #0b1a2b;
+  --t-surface: #12253c;
+  --t-surface-2: #1b3350;
+  --t-border: #2b4a6b;
+  --t-border-soft: #223c58;
+  --t-text: #eaf4ff;
+  --t-text-2: #a8c2dc;
+  --t-text-3: #7e9bb8;
+  --t-brand: #3aa0e8;
+  --t-brand-2: #6bc4ff;
+  --t-brand-3: #2277b8;
+  --t-tint: rgba(58, 160, 232, 0.14);
+  --t-on-brand: #04121f;
+  --t-panel: #081521;
+  --t-panel-2: #0f2438;
+  --t-panel-text: #eaf4ff;
+  --t-panel-muted: rgba(234, 244, 255, 0.62);
+}
+
+:root[data-theme="graphite"] {
+  --t-bg: #f2f3f5;
+  --t-surface: #ffffff;
+  --t-surface-2: #fafbfc;
+  --t-border: #c9ced5;
+  --t-border-soft: #e0e3e8;
+  --t-text: #1b2027;
+  --t-text-2: #4d5661;
+  --t-text-3: #78818c;
+  --t-brand: #3f4855;
+  --t-brand-2: #5b6675;
+  --t-brand-3: #2c333d;
+  --t-tint: #e9ebef;
+  --t-on-brand: #ffffff;
+  --t-panel: #1b2027;
+  --t-panel-2: #262d36;
+  --t-panel-text: #f3f5f7;
+  --t-panel-muted: rgba(243, 245, 247, 0.6);
+}
+
+:root[data-theme="warm-paper"] {
+  --t-bg: #faf6ed;
+  --t-surface: #fffdf7;
+  --t-surface-2: #fbf6e9;
+  --t-border: #dcd0b6;
+  --t-border-soft: #eae0c9;
+  --t-text: #2e2519;
+  --t-text-2: #5e5140;
+  --t-text-3: #8a7a63;
+  --t-brand: #9a5b13;
+  --t-brand-2: #b8761f;
+  --t-brand-3: #7a4710;
+  --t-tint: #f3e9d6;
+  --t-on-brand: #fffdf7;
+  --t-panel: #2e2519;
+  --t-panel-2: #3d3223;
+  --t-panel-text: #fbf6e9;
+  --t-panel-muted: rgba(251, 246, 233, 0.62);
+}
+
+:root[data-theme="forest"] {
+  --t-bg: #0c1712;
+  --t-surface: #14241b;
+  --t-surface-2: #1d3226;
+  --t-border: #2f4a38;
+  --t-border-soft: #24322a;
+  --t-text: #e8f5ec;
+  --t-text-2: #a7c4b1;
+  --t-text-3: #7d9c88;
+  --t-brand: #3fbf7f;
+  --t-brand-2: #6ed8a2;
+  --t-brand-3: #2b9461;
+  --t-tint: rgba(63, 191, 127, 0.14);
+  --t-on-brand: #06170e;
+  --t-panel: #0a130e;
+  --t-panel-2: #16281d;
+  --t-panel-text: #e8f5ec;
+  --t-panel-muted: rgba(232, 245, 236, 0.62);
+}
+
+:root[data-theme="indigo"] {
+  --t-bg: #f6f5fc;
+  --t-surface: #ffffff;
+  --t-surface-2: #fbfaff;
+  --t-border: #d6d1e8;
+  --t-border-soft: #e7e3f2;
+  --t-text: #211d33;
+  --t-text-2: #524c6b;
+  --t-text-3: #7e7899;
+  --t-brand: #5b4bd6;
+  --t-brand-2: #7869e8;
+  --t-brand-3: #4538ad;
+  --t-tint: #ece9fb;
+  --t-on-brand: #ffffff;
+  --t-panel: #211d33;
+  --t-panel-2: #2e2845;
+  --t-panel-text: #f4f2fd;
+  --t-panel-muted: rgba(244, 242, 253, 0.62);
+}
+
+/* ---------- 切换器 ---------- */
+.wd-theme {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.wd-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--t-border-soft);
+  border-radius: 999px;
+  background: var(--t-surface);
+  color: var(--t-text-2);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s;
+}
+
+.wd-theme-btn:hover { border-color: var(--t-brand); color: var(--t-brand); }
+.wd-theme-btn:focus-visible { outline: 2px solid var(--t-brand); outline-offset: 2px; }
+.wd-theme-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.wd-theme-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 70;
+  width: 208px;
+  padding: 8px;
+  border: 1px solid var(--t-border-soft);
+  border-radius: 12px;
+  background: var(--t-surface);
+  box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.4), 0 2px 8px -2px rgba(0, 0, 0, 0.12);
+  display: none;
+}
+
+.wd-theme.open .wd-theme-pop { display: block; }
+
+.wd-theme-hd {
+  padding: 4px 8px 8px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--t-text-3);
+}
+
+.wd-theme-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--t-text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wd-theme-item:hover { background: var(--t-surface-2); }
+.wd-theme-item[aria-checked="true"] { background: var(--t-tint); color: var(--t-brand-3); font-weight: 600; }
+
+.wd-theme-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  flex-shrink: 0;
+}
+
+.wd-theme-item[aria-checked="true"] .wd-theme-dot {
+  box-shadow: 0 0 0 2px var(--t-surface), 0 0 0 3.5px currentColor;
+}
+
+.wd-theme-name { flex: 1; }
+
+.wd-theme-tick {
+  font-size: 12px;
+  opacity: 0;
+}
+
+.wd-theme-item[aria-checked="true"] .wd-theme-tick { opacity: 1; }
+
+/* 移动端：btn 只留图标，弹层贴底 */
+@media (max-width: 560px) {
+  .wd-theme-btn span { display: none; }
+  .wd-theme-btn { padding: 0 9px; }
+  .wd-theme-pop {
+    position: fixed;
+    top: auto;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 10px;
+  }
+}

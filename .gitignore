@@ -1,0 +1,18 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 本地运维 / 发布记录 / 工作区记忆（含服务器与口令，禁止入库）
+.deploy-artifacts/
+.workbuddy/
+站点说明.md
+网站部署信息表*.txt
+部署 *.miora
+debug.log
+*.log
+
+# 根目录旧版静态资源副本（源码在 src/ 与 public/）
+/assets/
+/favicon.svg
+/robots.txt
+/sitemap.xml
