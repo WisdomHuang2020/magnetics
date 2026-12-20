@@ -11,7 +11,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # 本仓库为 SHA-256 对象格式（GitHub 公开预览）；指定 GIT_DEFAULT_HASH，避免 checkout 默认 init 成 SHA-1 后 fetch 失败
       - uses: actions/checkout@v4
+        env:/n          GIT_DEFAULT_HASH: sha256
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
